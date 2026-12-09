@@ -145,7 +145,11 @@ def check(path, text):
             level = len(h.group(1))
             if prev_heading and level > prev_heading + 1:
                 findings.append(
-                    ("heading", number, f"heading level jumps {prev_heading} -> {level}")
+                    (
+                        "heading",
+                        number,
+                        f"heading level jumps {prev_heading} -> {level}",
+                    )
                 )
             prev_heading = level
         if "`" in line:
@@ -214,7 +218,9 @@ def main(argv):
                 warnings += 1
                 if quiet:
                     continue
-            print(f"{display(path)}:{number}: {'error' if blocking else 'warning'}: {message}")
+            print(
+                f"{display(path)}:{number}: {'error' if blocking else 'warning'}: {message}"
+            )
 
     for rel, count in touched:
         print(f"fixed {rel} ({count} line(s))")

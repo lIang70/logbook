@@ -1,8 +1,11 @@
 # Markdown notes: formatting + convention checks, and the published site.
-# Three tools with distinct jobs:
-#   - prettier owns *formatting* (tables, list markers, blank lines). It runs
-#     through npx at a pinned version, so no package.json or node_modules is
-#     committed and the output cannot drift with a version bump.
+# Four tools with distinct jobs:
+#   - prettier owns *formatting*: the notes (**/*.md) plus the site code and
+#     config (css / html / js / json / yml) and the CI workflow. It runs through
+#     npx at a pinned version, so no package.json or node_modules is committed
+#     and the output cannot drift with a version bump.
+#   - ruff owns *Python*: formatting and lint for scripts/ and web/, pinned
+#     through uvx for the same reason (no dev-requirements file to drift).
 #   - scripts/format.py owns *repo policy* (fence language tags, no `---`, no
 #     emoji, relative links must resolve, no heading jumps). Prettier has no
 #     notion of any of these, which is why both still run.
@@ -11,6 +14,10 @@
 #     contents, so box art needs its own gate. Report-only; art is not
 #     auto-fixable.
 #
+# Targets: `fmt` / `fmt-check` are the two formatters alone, `lint` is policy
+# plus `ruff check`, and `format` / `check` are the union. CI runs the two
+# halves as separate steps.
+#
 # The site targets are a thin wrapper over web/build.py (Zensical), and all
 # web code/config lives under web/.
 
@@ -18,22 +25,34 @@ PYTHON ?= python3
 FORMAT := scripts/format.py
 DIAGRAMS := scripts/check_diagrams.py
 PRETTIER := npx --yes prettier@3.9.10
-MDGLOB := "**/*.md"
+RUFF := uvx ruff@0.17.2
+# Notes + every file prettier can parse in the site and CI layer. Order does not
+# matter; braces keep the second pass out of the notes tree.
+PRETTIER_GLOBS := "**/*.md" "web/**/*.{css,html,js,json,yml}" ".github/**/*.{yml,yaml}" ".prettierrc.json"
 
 .DEFAULT_GOAL := help
-.PHONY: help format format-check format-strict check stats site site-check serve clean
+.PHONY: help fmt fmt-check lint format format-check format-strict check stats site site-check serve clean
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-format: ## fix markup (prettier) then whitespace/fences (format.py)
-	@$(PRETTIER) --write --log-level warn $(MDGLOB)
-	@$(PYTHON) $(FORMAT) --quiet
+fmt: ## rewrite formatting only: prettier (notes + site) and ruff (scripts/web)
+	@$(PRETTIER) --write --log-level warn $(PRETTIER_GLOBS)
+	@$(RUFF) format --quiet scripts web
 
-format-check: ## report only; exit 1 on prettier, fence/link, or diagram problems
-	@$(PRETTIER) --check $(MDGLOB) || { echo "  -> run: make format"; exit 1; }
+fmt-check: ## report only; exit 1 on formatter drift (prettier / ruff)
+	@$(PRETTIER) --check $(PRETTIER_GLOBS) || { echo "  -> run: make fmt"; exit 1; }
+	@$(RUFF) format --check --quiet scripts web || { echo "  -> run: make fmt"; exit 1; }
+
+lint: ## report only; repo policy (fences/links/headings/diagrams) + ruff check
+	@$(RUFF) check --quiet scripts web
 	@$(PYTHON) $(FORMAT) --check
 	@$(PYTHON) $(DIAGRAMS)
+
+format: fmt ## fix formatting, then whitespace / fence policy
+	@$(PYTHON) $(FORMAT) --quiet
+
+format-check: fmt-check lint ## report only; the full gate (fmt + policy)
 
 format-strict: ## report only; warnings (emoji, `---`, heading jumps) also fail
 	@$(PYTHON) $(FORMAT) --check --strict

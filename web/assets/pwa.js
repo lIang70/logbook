@@ -26,9 +26,7 @@ if (tag && "serviceWorker" in navigator) {
 
   globalThis.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register(
-        tag.dataset.sw,
-      );
+      const registration = await navigator.serviceWorker.register(tag.dataset.sw);
       activateWaiting(registration);
       registration.addEventListener("updatefound", () => {
         const installing = registration.installing;

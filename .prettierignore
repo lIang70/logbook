@@ -5,4 +5,5 @@ AGENTS.md
 # for the generated directories so a stray checkout never gets reformatted.
 web/.build/
 web/.venv/
+web/.cache/
 web/mkdocs.generated.yml
