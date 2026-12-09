@@ -80,12 +80,13 @@
 }
 
 :root {
-  --serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC",
-    "Source Han Serif CN", "SimSun", Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
-    "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo,
-    Consolas, monospace;
+  --serif:
+    "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "Source Han Serif CN", "SimSun",
+    Georgia, "Times New Roman", serif;
+  --sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --wrap: 44rem;
   --wide: 60rem;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -206,7 +207,9 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 999px;
-  transition: border-color 0.15s var(--ease), color 0.15s var(--ease);
+  transition:
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
 }
 
 .md-search__button:hover,
@@ -369,7 +372,9 @@
   color: var(--vermilion);
   text-decoration: none;
   border-bottom: 1px dotted var(--rule);
-  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+  transition:
+    border-color 0.15s var(--ease),
+    background 0.15s var(--ease);
 }
 
 .md-typeset a:hover {
@@ -673,7 +678,9 @@ body:has(.home) .md-sidebar--secondary {
   border-radius: 4px;
   color: var(--ink);
   text-decoration: none;
-  transition: transform 0.18s var(--ease), border-color 0.18s var(--ease),
+  transition:
+    transform 0.18s var(--ease),
+    border-color 0.18s var(--ease),
     background 0.18s var(--ease);
 }
 
@@ -684,7 +691,9 @@ body:has(.home) .md-sidebar--secondary {
   right: 1.05rem;
   font-size: 0.78rem;
   color: var(--rule);
-  transition: color 0.18s var(--ease), transform 0.18s var(--ease);
+  transition:
+    color 0.18s var(--ease),
+    transform 0.18s var(--ease);
 }
 
 .md-typeset .area-card:hover {

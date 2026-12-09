@@ -39,8 +39,7 @@ CORNER = set("+┌┐└┘╔╗╚╝")
 BRANCH = set("├└")
 BAND_FILL = set("─-=═►◄→← \t")
 LABEL_OK = set(
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-    "(),./:%'\"_*"
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789(),./:%'\"_*"
 )
 DIAGRAM_LANGS = {"", "text", "txt", "ascii", "plain"}
 
@@ -90,9 +89,7 @@ def is_band(segment: str) -> bool:
     if not any(c in "─-=" for c in segment):
         return False
     allowed = CORNER | BAND_FILL | LABEL_OK
-    return all(
-        c in allowed or unicodedata.east_asian_width(c) in "WF" for c in segment
-    )
+    return all(c in allowed or unicodedata.east_asian_width(c) in "WF" for c in segment)
 
 
 def check_block(lines: list[str], first_line: int):
@@ -108,11 +105,7 @@ def check_block(lines: list[str], first_line: int):
             continue
         left, right = columns(line, "┌╔")[0], columns(line, "┐╗")[-1]
         bottom = next(
-            (
-                j
-                for j in range(i + 1, len(lines))
-                if left in columns(lines[j], "└╚")
-            ),
+            (j for j in range(i + 1, len(lines)) if left in columns(lines[j], "└╚")),
             None,
         )
         if bottom is None:
@@ -124,8 +117,10 @@ def check_block(lines: list[str], first_line: int):
             findings.append(
                 (
                     first_line + bottom,
-                    f"box bottom closes at column {right_at_bottom}, "
-                    f"top closes at {right}",
+                    (
+                        f"box bottom closes at column {right_at_bottom}, "
+                        f"top closes at {right}"
+                    ),
                 )
             )
         for j in range(i + 1, bottom):
@@ -135,8 +130,10 @@ def check_block(lines: list[str], first_line: int):
                 findings.append(
                     (
                         first_line + j,
-                        f"box interior misses a side vertical at column "
-                        f"{left} or {right} (found {sides})",
+                        (
+                            f"box interior misses a side vertical at column "
+                            f"{left} or {right} (found {sides})"
+                        ),
                     )
                 )
 
@@ -157,8 +154,10 @@ def check_block(lines: list[str], first_line: int):
                 findings.append(
                     (
                         first_line + i,
-                        f"band corners {corners} disagree with {reference} "
-                        f"on the band starting at column {head}",
+                        (
+                            f"band corners {corners} disagree with {reference} "
+                            f"on the band starting at column {head}"
+                        ),
                     )
                 )
 

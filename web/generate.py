@@ -37,13 +37,13 @@ AREAS: tuple[Area, ...] = (
         "go",
         "Go",
         "01 / 语言与运行时",
-        "分层与插件宿主、工程规范与发布、构建打包、并发、语言机制、运行时",
+        "工程规范与发布、构建打包、并发、语言机制、运行时",
     ),
     Area(
         "rust",
         "Rust",
         "02 / 所有权与边界",
-        "所有权与 trait、内部可变性、unsafe 边界、内存布局与分配、tokio 与 async/blocking",
+        "所有权与 trait、内部可变性、内存布局与分配、tokio 与 async/blocking",
     ),
     Area(
         "os",
@@ -126,7 +126,9 @@ def _label(directory: str) -> str:
     return PurePosixPath(directory).name.replace("_", " ").title()
 
 
-def _scan(docs: Path) -> tuple[dict[str, list[tuple[str, str, str]]], set[str], set[str]]:
+def _scan(
+    docs: Path,
+) -> tuple[dict[str, list[tuple[str, str, str]]], set[str], set[str]]:
     """Walk the staged docs.
 
     Returns ``(notes_by_dir, dirs, dirs_with_index)`` where ``notes_by_dir``
@@ -144,7 +146,9 @@ def _scan(docs: Path) -> tuple[dict[str, list[tuple[str, str, str]]], set[str], 
         if PurePosixPath(rel).name in INDEX_NAMES:
             has_index.add(directory)
             continue
-        title, blurb = _summarize(path.read_text(encoding="utf-8"), PurePosixPath(rel).stem)
+        title, blurb = _summarize(
+            path.read_text(encoding="utf-8"), PurePosixPath(rel).stem
+        )
         notes[directory].append((PurePosixPath(rel).stem, title, blurb))
     return notes, dirs, has_index
 
@@ -168,7 +172,9 @@ def _area_page(directory: str, notes, children) -> str:
     meta = AREA_BY_PATH.get(directory)
     cards = [
         (title, blurb, f"{stem}/")
-        for stem, title, blurb in sorted(notes.get(directory, []), key=lambda item: item[0].lower())
+        for stem, title, blurb in sorted(
+            notes.get(directory, []), key=lambda item: item[0].lower()
+        )
     ]
     subdirs = []
     for child in sorted(children.get(directory, ())):
@@ -256,7 +262,7 @@ def _home_page(notes, children) -> str:
             "---",
             "",
             '<div class="home">',
-            "  <section class=\"hero\">",
+            '  <section class="hero">',
             '    <p class="hero__kicker"><span class="hero__dot"></span>personal engineering notes</p>',
             '    <h1 class="hero__title">工程笔记<span class="hero__title-en">logbook</span></h1>',
             '    <p class="hero__lede">',
@@ -264,11 +270,13 @@ def _home_page(notes, children) -> str:
             "      <strong>结论放最前面</strong>，后面是理由、取舍，以及还没想清楚的地方。",
             "    </p>",
             '    <dl class="hero__stats">',
-            f'      <div><dt>notes</dt><dd>{total}</dd></div>',
-            f'      <div><dt>areas</dt><dd>{len(areas)}</dd></div>',
+            f"      <div><dt>notes</dt><dd>{total}</dd></div>",
+            f"      <div><dt>areas</dt><dd>{len(areas)}</dd></div>",
             '      <div><dt>license</dt><dd class="hero__stat-text">CC-BY-4.0</dd></div>',
-            '      <div><dt>source</dt><dd class="hero__stat-text">'
-            '<a href="https://github.com/lIang70/logbook">GitHub</a></dd></div>',
+            (
+                '      <div><dt>source</dt><dd class="hero__stat-text">'
+                '<a href="https://github.com/lIang70/logbook">GitHub</a></dd></div>'
+            ),
             "    </dl>",
             "  </section>",
             "",
@@ -287,8 +295,10 @@ def _home_page(notes, children) -> str:
             "    </article>",
             "    <article>",
             "      <h3>怎么找</h3>",
-            '      <p>按区域翻卡片，或者用搜索框（<kbd>⌘K</kbd>）。仓库里 '
-            '<a href="https://github.com/lIang70/logbook">rg</a> 一样快。</p>',
+            (
+                "      <p>按区域翻卡片，或者用搜索框（<kbd>⌘K</kbd>）。仓库里 "
+                '<a href="https://github.com/lIang70/logbook">rg</a> 一样快。</p>'
+            ),
             "    </article>",
             "  </section>",
             "",
@@ -338,7 +348,9 @@ def nav_yaml(docs: Path) -> str:
         index = page(directory, "index")
         if (docs / index).exists():
             lines.append(f"{pad}- {index}")
-        for stem, _, _ in sorted(notes.get(directory, []), key=lambda item: item[0].lower()):
+        for stem, _, _ in sorted(
+            notes.get(directory, []), key=lambda item: item[0].lower()
+        ):
             lines.append(f"{pad}- {page(directory, stem)}")
         for child in sorted(children.get(directory, ())):
             lines.append(f"{pad}- {json.dumps(_label(child), ensure_ascii=False)}:")
@@ -347,7 +359,7 @@ def nav_yaml(docs: Path) -> str:
 
     rows = ["nav:", '  - "首页": index.md']
     for child in sorted(children.get("", ()), key=lambda d: _nav_order(d)):
-        rows.append(f'  - {json.dumps(_label(child), ensure_ascii=False)}:')
+        rows.append(f"  - {json.dumps(_label(child), ensure_ascii=False)}:")
         rows.extend(block(child, 2))
     return "\n".join(rows) + "\n"
 

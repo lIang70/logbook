@@ -24,12 +24,22 @@ jobs:
         with:
           node-version: "22"
 
-      # prettier --check (markup) + scripts/format.py --check (repo policy:
-      # fence language tags, no `---`, no emoji, relative links, heading jumps).
-      # Prettier is pinned in the Makefile and fetched through npx, so there is
-      # no package.json / lockfile to install here.
-      - name: Markdown format + convention checks
-        run: make check
+      # ruff is pinned in the Makefile and fetched through uvx, same as prettier
+      # through npx: no dev-requirements file to install or drift.
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.9.11"
+
+      # prettier --check (notes + site css/html/js/json/yml + the workflow) +
+      # ruff format --check (scripts/, web/). Split from the policy step below so
+      # a formatter bug and a convention bug are told apart in the CI log.
+      - name: fmt
+        run: make fmt-check
+
+      # scripts/format.py --check (fence language tags, no `---`, no emoji,
+      # relative links, heading jumps) + scripts/check_diagrams.py + ruff check.
+      - name: lint
+        run: make lint
 
   build:
     needs: check
