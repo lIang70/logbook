@@ -51,7 +51,7 @@ if err := os.Chmod(path, 0o600); err != nil { /* 关掉 listener，清理目录 
 
 - 用 uid 做**粗粒度门禁**（"只有我的用户能连"），不要用它做细粒度授权（同一个 uid 下的进程不隔离）。
 - **想区分是哪个进程，别依赖 pid**：pid 会复用，且 BSD 拿不到。把"进程身份"做成连接建立后的一次握手（带 nonce、由服务端校验），pid 只作为日志线索。
-- 特权操作（管理员面）用**独立 socket + 独立权限**，不要和主 socket 混用同一个监听。`cap-sandbox` / `cap-workspace` / `platformd` 分成多个 ABI 面就是为了这个。
+- 特权操作（管理员面）用**独立 socket + 独立权限**，不要和主 socket 混用同一个监听。主控 / 沙箱 / 工作区 / 平台拆成多个 ABI 面就是为了这个。
 
 ## 4. 生命周期：stale socket 与原子替换
 
@@ -142,7 +142,6 @@ if 文件存在:
 - [Process](process.md)：IPC 的教科书分类、进程状态与信号——本篇是它的工程下半场
 - [File System](filesystem.md)：socket 文件的 inode / 权限位 / 链接计数从哪来
 - [I/O Management](io.md)：网络 I/O 模型（本篇只讲本机 socket 特有部分）
-- [沙箱与进程隔离](sandbox.md)：`cap-sandbox` / `cap-workspace` / `platformd` 的多 ABI 面拆法
+- [沙箱与进程隔离](sandbox.md)：主控 / 沙箱 / 工作区 / 平台的多 ABI 面拆法
 - [沙箱与权限执行](../ai/harness/sandbox.md)：把同一套权限思维落到 agent 的工具执行边界
-- [Craft ABI 与插件宿主](../go/architecture/craft_abi.md)：ABI 面怎么切、谁 owner 哪个 socket
 - [Agent 生命周期与 Harness 承载](../ai/harness/lifecycle.md)：进程隔离、spawn 与终止语义（IPC 的对偶问题）

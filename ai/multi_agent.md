@@ -87,7 +87,7 @@ planner → executor → 校验 → (未通过则) 回到 planner 修正；直�
 
 节点 = agent / 工具 / 子图；边 = 数据 / 控制流；**条件边**根据 state 决定下一步。  
 **场景**：需要"分支、汇聚、回退"的复杂任务；长事务（跨分钟 / 小时 / 天）的 agent 流程。  
-**代表**：LangGraph、Google ADK Workflow、`trpc-agent-go GraphAgent`（"type-safe graph workflows with multi-conditional routing"）、flowcraft `graph.GraphDefinition`、Pydantic AI `Graph`、Mastra Workflows。  
+**代表**：LangGraph、Google ADK Workflow、`trpc-agent-go GraphAgent`（"type-safe graph workflows with multi-conditional routing"）、Pydantic AI `Graph`、Mastra Workflows。  
 **优劣**：表达力最强；天然支持 checkpoint / 中断 / 恢复；可视化最好做。学习曲线最陡；图越大 state 污染风险越大。
 
 > **选型小抄**：一条直线 → Chain；可同时做几件独立的事 → Parallel；需要"打磨直到对" → Cycle；有分支 / 聚合 / 回退 → Graph。Graph 几乎能模拟前三种（顺序边 = Chain；扇出扇入 = Parallel；条件回边 = Cycle），但简单任务用专门模式更直观。
@@ -98,11 +98,11 @@ planner → executor → 校验 → (未通过则) 回到 planner 修正；直�
 
 ### 4.1 表达层：三种跨 agent 状态模型
 
-| 模型                      | 代表                                            | 优势                          | 劣势                                |
-| :------------------------ | :---------------------------------------------- | :---------------------------- | :---------------------------------- |
-| **共享全局 State**        | LangGraph、flowcraft、trpc-agent-go graph state | 状态集中，最易"暂停-恢复"     | 节点都"看见一切"，state 易污染      |
-| **消息总线 / Group chat** | AutoGen GroupChatManager、CrewAI、MetaGPT       | 贴近"人类会议"心智模型        | Manager 易成 LLM 调用热点；归因变难 |
-| **显式传递 / Handoff**    | OpenAI Swarm、smolagents `managed_agent`        | 边界最清晰、测试 / 复用最简单 | 链路长时"手动传参"啰嗦              |
+| 模型                      | 代表                                      | 优势                          | 劣势                                |
+| :------------------------ | :---------------------------------------- | :---------------------------- | :---------------------------------- |
+| **共享全局 State**        | LangGraph、trpc-agent-go graph state      | 状态集中，最易"暂停-恢复"     | 节点都"看见一切"，state 易污染      |
+| **消息总线 / Group chat** | AutoGen GroupChatManager、CrewAI、MetaGPT | 贴近"人类会议"心智模型        | Manager 易成 LLM 调用热点；归因变难 |
+| **显式传递 / Handoff**    | OpenAI Swarm、smolagents `managed_agent`  | 边界最清晰、测试 / 复用最简单 | 链路长时"手动传参"啰嗦              |
 
 > **怎么选**：调试优先 + 单任务长生命周期 → 共享 state；人类会议式协作 + 角色多元 → 消息总线；复用单元 + 强边界 → 显式传递。一个系统可以**在不同层级混用**：顶层 Graph 共享 state，单节点内部显式传递，节点间用消息总线握手。
 
@@ -233,7 +233,7 @@ Interrupt 是图执行中的"显式挂起点"，event bus 则是解耦"生产 / 
 > 一个工程上很有用的反直觉：把 agent B **当 tool** 暴露给 agent A，往往比"造一个超复杂图"更可控。
 
 - **形态**：在 agent A 的视角里，B 就是一个普通 tool，spec 是 B 的输入 schema；调用 B 得到 B 的最终输出。
-- **代表**：flowcraft `core/delegation/kanban`（"Multi-agent collaboration without a graph DSL: exposes any agent as a tool to any other agent"）、trpc-agent-go `agenttool` 例子、smolagents `managed_agent`。
+- **代表**：kanban 式委托（"Multi-agent collaboration without a graph DSL: exposes any agent as a tool to any other agent"）、trpc-agent-go `agenttool` 例子、smolagents `managed_agent`。
 - **优势**：复用工具的 spec / 错误处理 / 鉴权 / 限流；边界清晰，B 是 A 的"外部依赖"，可独立升级 / 替换 / 灰度；评测简单。
 - **劣势**：A 看不到 B 的"中间过程"，需要 B 自己暴露 trace；串行依赖——B 必须完成才能回到 A，不能像 graph 那样自然并行。
 
@@ -288,21 +288,21 @@ Interrupt 是图执行中的"显式挂起点"，event bus 则是解耦"生产 / 
 | **Mastra**                  | `Agent` + Workflows（`.then` / `.branch` / `.parallel`）           | LLM agent + 显式 Workflow         | Working + semantic    | 内建 storage          | TS 全栈 agent 平台         |
 | **smolagents**              | `CodeAgent` + `ToolCallingAgent` + `managed_agent` 嵌套            | 单 agent + 嵌套                   | agent memory          | 不主打                | 极简、可审计的实验         |
 | **trpc-agent-go**           | `LLMAgent` / `Chain` / `Parallel` / `Cycle` / `Graph`              | 4 大 + 动态 factory               | graph.State + Session | graph state 可外接    | Go 后端 agent 平台         |
-| **flowcraft**               | `graph.GraphDefinition` + `node.Factory` + subject bus + kanban    | 4 大 + 插件化 engine              | event envelope        | 一等公民（PG+SQLite） | 高可恢复性 agent 服务      |
+| **Go 侧参考实现**           | `GraphDefinition` + `node.Factory` + subject bus + kanban          | 4 大 + 插件化 engine              | event envelope        | 一等公民（PG+SQLite） | 高可恢复性 agent 服务      |
 | **MCP**（协议）             | host / client / server（JSON-RPC + resources / tools / prompts）   | 不管编排                          | 资源 / 提示模板       | 进程级                | agent 工具共享             |
 | **A2A**（协议）             | Agent Card / Task lifecycle / JSON-RPC over HTTP+SSE               | 不管编排                          | task 状态机           | task-level 可重入     | 跨厂商 agent 协作          |
 | **AG-UI**（协议）           | 约 16 种事件 / 双向 state 同步                                     | 不管编排                          | state delta           | 客户端重放            | 实时 agent UI              |
 | **MetaGPT**（研究）         | `Code = SOP(Team)`；PM / 架构师 / 工程师 / QA                      | SOP 流水线                        | artifact 链           | 不主打                | 一行需求 → 完整代码仓库    |
 | **ChatDev**（研究）         | 角色 + 阶段（design / code / test / doc）+ chat-chain              | chat-chain / DAG                  | 消息链                | 不主打                | 小型软件项目自动生成       |
 
-**论文 / 灵感来源**（一行版）：LangGraph ← NetworkX 风格图；AutoGen ← arXiv:2308.08155；MetaGPT ← `Code = SOP(Team)`（arXiv:2308.00352）；ChatDev ← chat-chain（arXiv:2307.07924，ACL 2024）；smolagents ← "core code < 1000 LOC"；flowcraft ← 插件化 engine + kanban；MCP ← USB-C 类比；A2A ← "as agents, not just as tools"；AG-UI ← 与 CopilotKit 深度集成。
+**论文 / 灵感来源**（一行版）：LangGraph ← NetworkX 风格图；AutoGen ← arXiv:2308.08155；MetaGPT ← `Code = SOP(Team)`（arXiv:2308.00352）；ChatDev ← chat-chain（arXiv:2307.07924，ACL 2024）；smolagents ← "core code < 1000 LOC"；MCP ← USB-C 类比；A2A ← "as agents, not just as tools"；AG-UI ← 与 CopilotKit 深度集成。
 
 ### 12.1 怎么用这张表选型
 
 - 要"图" + 要"可恢复" + 偏 Python → LangGraph / Google ADK / Pydantic AI Graph。
 - 角色化协作 + 不想自己写编排 → CrewAI / Agno。
 - TS / Node 全栈 → Mastra。
-- Go 后端 + 强可恢复 → flowcraft / trpc-agent-go。
+- Go 后端 + 强可恢复 → trpc-agent-go。
 - 极简 + 可审计 → smolagents。
 - 跨厂商 / 跨公司 agent 协作 → 上 A2A；想接工具 → 上 MCP；要做 UI → 上 AG-UI。
 - 实验 / 研究"软件公司"风格多 agent → MetaGPT / ChatDev（更适合当学习材料而非生产组件）。
@@ -314,7 +314,7 @@ Interrupt 是图执行中的"显式挂起点"，event bus 则是解耦"生产 / 
 按"由小到大"四步走。每一步都先有评测，再加复杂度。
 
 1. **Agent-as-Tool**：写 2-3 个独立 agent（各管一摊事），互不感知；在一个"主管"agent 里把它们当 tool 调，串成 Chain。复用工具基建，边界清晰，评测简单。
-2. **加 DAG / 条件路由**：当"主管"里的 Chain 出现明显分支（"如果是 A 路径则调 X；如果是 B 路径则调 Y"），把决策外置为条件边——通常用 LangGraph / flowcraft / trpc-agent-go `GraphAgent`。决策点显式化、trace 可视化、可加 checkpoint。
+2. **加 DAG / 条件路由**：当"主管"里的 Chain 出现明显分支（"如果是 A 路径则调 X；如果是 B 路径则调 Y"），把决策外置为条件边——通常用 LangGraph / trpc-agent-go `GraphAgent`。决策点显式化、trace 可视化、可加 checkpoint。
 3. **加 Checkpoint + 副作用幂等**：在每个关键节点落盘 state；所有对外副作用加 idempotency_key。可断点续跑、可时间旅行调试、故障可恢复。
 4. **加 HITL + Inter-agent 协议**：高风险动作加 interrupt + 人工审批；对外暴露 A2A 端点；接 MCP server；前端走 AG-UI 实时显示。与企业 / 跨厂商生态对齐。
 
@@ -350,7 +350,7 @@ Interrupt 是图执行中的"显式挂起点"，event bus 则是解耦"生产 / 
 - AutoGen（microsoft/autogen）：Wu et al., 2023, arXiv:2308.08155；已进入维护模式，推荐迁到 Microsoft Agent Framework
 - CrewAI（crewAIInc/crewAI）/ Google ADK（google/adk-python）/ OpenAI Swarm（openai/swarm，已被 Agents SDK 替代）/ Agno（agno-agi/agno）
 - Pydantic AI（pydantic/pydantic-ai）/ Mastra（mastra-ai/mastra，TS 全栈）/ smolagents（huggingface/smolagents，code-as-action）
-- trpc-agent-go（trpc-group/trpc-agent-go，Go 生态 Chain/Parallel/Cycle/Graph 四件套）/ flowcraft（gizClaw/flowcraft，可恢复 DAG + kanban）
+- trpc-agent-go（trpc-group/trpc-agent-go，Go 生态 Chain/Parallel/Cycle/Graph 四件套）
 - A2A（google/A2A，agent ↔ agent 协议）/ AG-UI（ag-ui-protocol/ag-ui，agent ↔ UI 协议）/ MCP（modelcontextprotocol.io，agent ↔ 工具/资源）
 - MetaGPT（geekan/MetaGPT）：Hong et al., 2023, arXiv:2308.00352；`Code = SOP(Team)`
 - ChatDev（OpenBMB/ChatDev）：Qian et al., 2023, arXiv:2307.07924（ACL 2024）；chat-chain

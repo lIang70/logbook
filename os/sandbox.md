@@ -1,7 +1,7 @@
 # 沙箱与进程隔离（实现层）
 
 > 讲机制怎么落地，不重复 policy 怎么写（那在 [沙箱与权限执行](../ai/harness/sandbox.md)），也不讲 namespace/cgroup 原理（那在 [虚拟化与容器](virtualization.md)）。
-> 案例来自 flowcraft 的 `core/sandbox` 与 `rust/`、opencraft 的 `execd`。
+> 案例来自两个仓：一个多模块仓（`core/sandbox` 与 `rust/` 平台层），一个桌面 agent（`execd`）。
 
 ## TL;DR
 
@@ -115,9 +115,9 @@ escalation 是针对这种情况的第二个问题：这一次允许越狱吗？
 
 ## 9. Rust 平台层
 
-`cap-sandbox` 管会话全表面（一次性视图、policy chain、approval、escalation、cgroup 上限、pty、dial 前的网络判定、文件 journal、退出分类）；`cap-workspace` 管受限读取，每个拒绝带调用方可以处理的 code；`platformd` 把 craft ABI 从 unix socket 扩到 TCP + TLS，并支持 Windows 进程树、重载时排空退役代。
+`沙箱面` 管会话全表面（一次性视图、policy chain、approval、escalation、cgroup 上限、pty、dial 前的网络判定、文件 journal、退出分类）；`工作区面` 管受限读取，每个拒绝带调用方可以处理的 code；`平台面` 把同一份 ABI 从 unix socket 扩到 TCP + TLS，并支持 Windows 进程树、重载时排空退役代。
 
-布局从 11 个 layer crate 塌成 2 个 package（`flowcraft-win32`、`tools/proto-gen` 另算），wire 生成器移出发布 crate，依赖方向做成 CI gate。
+布局从 11 个 layer crate 塌成 2 个 package（Windows 平台 crate、`tools/proto-gen` 另算），wire 生成器移出发布 crate，依赖方向做成 CI gate。
 
 > 重写的收益不在性能：漏写 `#[cfg(unix)]` 会编译失败，而不是在 Windows 上静默跑错。
 
@@ -136,4 +136,3 @@ escalation 是针对这种情况的第二个问题：这一次允许越狱吗？
 - [虚拟化与容器](virtualization.md)（namespace / cgroup 原理）
 - [Process](process.md)（进程创建、job object、回收）
 - [Linux 网络栈](network_stack.md)（egress / DNS / 代理）
-- [Craft ABI 与插件宿主](../go/architecture/craft_abi.md)（同一套沙箱在 Go 侧的分层与 ABI）

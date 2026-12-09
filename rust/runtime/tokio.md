@@ -1,7 +1,7 @@
 # tokio 实战：watch / broadcast / 世代切换 / 锁的选择
 
 > 平台层用 tokio 时，真正需要设计的不是"用不用 async"，而是**信令怎么传、旧资源怎么退役、锁持有多久**。
-> 案例来自 flowcraft 的 `rust/`（MIT）：`watch` 3 处以上、`broadcast` 1 处、一次完整的世代切换。
+> 案例来自一套开源的 Rust 代码库（MIT）：`watch` 3 处以上、`broadcast` 1 处、一次完整的世代切换。
 
 ## TL;DR
 
@@ -104,5 +104,4 @@ let mut current = self.current.lock().await;
 
 - [async / blocking 边界](../engineering/async_blocking.md)（阻塞调用怎么搬出 async 上下文）
 - [有界容器](../engineering/bounds.md)（超时、队列容量、排空 grace 都属于"有界"）
-- [Rust workspace 的形状](../architecture/workspace.md)（这些通道与锁分布在哪些模块）
 - [可观测性](../../go/engineering/observability.md)（换世代这件事怎么归因到日志）

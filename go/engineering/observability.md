@@ -81,7 +81,6 @@ log.Info("runtime assembled",
 
 ## 相关链接
 
-- [分层与扩展点](../architecture/layering.md)（runtime 装配发生在哪一层）
 - [桌面 agent 的性能治理](optimization.md)（用归因定位装配风暴的那一轮；§证据来源表里有每节指标的出处）
 - [pprof 与性能读法](../runtime/pprof.md)（profile 答"分配在哪"，指标答"何时变差"）
 - [测试布局](testing.md)（trace → offline dataset，测试与线上共用一套用例）

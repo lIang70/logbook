@@ -1,11 +1,11 @@
 # 测试布局（平台层 / 跨进程 / 跨平台）
 
 > 平台层的测试重点和业务代码不一样：**协议一致性、结构约束、平台差异**，而不是"函数返回对不对"。
-> 案例来自 flowcraft 的 `rust/`（MIT）：一致性套件可被任意实现复用，结构测试扫源码，平台差异用 `cfg` 显式排除而不是留空。
+> 案例来自一套开源的 Rust 代码库（MIT）：一致性套件可被任意实现复用，结构测试扫源码，平台差异用 `cfg` 显式排除而不是留空。
 
 ## TL;DR
 
-- **一致性套件要写成"可被别人指向的断言函数"**（`assert_craft_abi`），配一个参考实现（stub）。这样任何新的 craft 实现都能一行接入，而不是各家抄一份测试。
+- **一致性套件要写成"可被别人指向的断言函数"**（`assert_platform_abi`），配一个参考实现（stub）。这样任何新的平台实现都能一行接入，而不是各家抄一份测试。
 - **`#![cfg(unix)]` 比"留空不测"诚实**：整个文件在 Windows 上直接不编译，注释写明"unix-only rather than untested"。
 - **结构约束也进测试**：`tests/layering.rs` 扫 `crate::` 路径来守模块单向图（Cargo 不再替你守时，这条只能靠测试）。
 - **时间语义用注入时钟测，不用 `sleep`**：`Clock = Arc<dyn Fn() -> SystemTime>` 让过期逻辑可测且并发安全。
@@ -14,11 +14,11 @@
 ## 1. 目录形状
 
 ```text
-flowcraft/src/**           单元测试内联在 #[cfg(test)] mod
-flowcraft/tests/layering.rs          结构测试（模块单向图）
-flowcraft-platformd/tests/
+crates/*/src/**            单元测试内联在 #[cfg(test)] mod
+tests/layering.rs          结构测试（模块单向图）
+daemon/tests/
   conformance.rs           可复用的一致性套件 + 参考实现
-  craft.rs  craft_stdio.rs  ABI 的两种传输
+  abi.rs  abi_stdio.rs     ABI 的两种传输
   reload.rs                 世代切换与失败语义
   hosting.rs  secrets.rs  watcher.rs  admin.rs  cli.rs
   support/                  fixture 与临时目录
@@ -32,11 +32,11 @@ flowcraft-platformd/tests/
 
 ```rust
 // conformance.rs：拿到一条指向被测实现的 client，就能跑完整套
-async fn assert_craft_abi(client: &CraftClient) { /* Describe/Start/Run/Steer/Renew/Cancel/Close */ }
+async fn assert_platform_abi(client: &PlatformClient) { /* Describe/Start/Run/Steer/Renew/Cancel/Close */ }
 ```
 
-- 被测实现通过 `CraftClient` 接进来（unix socket 或 `dns://`），所以同一套断言既能测 `craft-stub`，也能测任意真实实现。
-- 参考实现是 `craft-stub`：既做测试夹具，也做"契约长什么样"的活文档。
+- 被测实现通过 `PlatformClient` 接进来（unix socket 或 `dns://`），所以同一套断言既能测 `platform-stub`，也能测任意真实实现。
+- 参考实现是 `platform-stub`：既做测试夹具，也做"契约长什么样"的活文档。
 - 断言覆盖的是**生命周期语义**而不是字段值：`Run` 必须以恰好一个 `done` 或 `error` 结束、`Cancel` 幂等、`Close` 之后 `Run` 必须失败、`Renew` 整组替换 grant。
 - 这类套件的价值在于：**平台侧的契约变了，所有实现一起红**，而不是等某个实现悄悄漂了三个月。
 
@@ -85,7 +85,6 @@ async fn assert_craft_abi(client: &CraftClient) { /* Describe/Start/Run/Steer/Re
 
 ## 相关链接
 
-- [Rust workspace 的形状](../architecture/workspace.md)（`layering.rs` 守的那张模块图）
 - [tokio 实战：watch / broadcast / 世代切换 / 锁的选择](../runtime/tokio.md)（世代切换、`watch` 通知怎么测）
 - [测试布局](../../go/engineering/testing.md)（Go 侧的四层、平台矩阵、fuzz/soak、性质测试）
 - [有界容器](../engineering/bounds.md)（"有界"这一类约定的测试形态）

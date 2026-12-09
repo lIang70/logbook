@@ -1,7 +1,7 @@
 # Option / Result 的日常写法
 
 > `Option` 和 `Result` 好用的地方不在类型本身，而在**组合子与 `?` 让"错误分支"变成一条线**。
-> 计数取自 flowcraft 的 `rust/`：`let … else` 101 处、`.ok_or_else(..)` 43 处、`.and_then(..)` 43 处、`.map_or(..)` 10 处。
+> 计数取自一套真实 Rust 代码库：`let … else` 101 处、`.ok_or_else(..)` 43 处、`.and_then(..)` 43 处、`.map_or(..)` 10 处。
 
 ## TL;DR
 
