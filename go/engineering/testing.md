@@ -1,11 +1,11 @@
 # 测试布局（多模块 / 跨平台 / 长跑）
 
 > 一个既有 platform 分支、又有协议层、又跑长会话的项目，"测试"不是一个命令，是一张矩阵。
-> 例子来自 flowcraft（多模块 + 平台 lane）与 opencraft（fuzz / soak / 性能基线）。
+> 例子来自两个仓：一个多模块仓（平台 lane），一个桌面 agent（fuzz / soak / 性能基线）。
 
 ## TL;DR
 
-- **测试密度是分层的入场费**：契约多、实现多的框架，没有几百上千个 `_test.go`（flowcraft 是六百多个）根本不敢重构。
+- **测试密度是分层的入场费**：契约多、实现多的框架，没有几百上千个 `_test.go`（真实仓里是六百多个）根本不敢重构。
 - **平台差异必须有自己的 lane**：Windows / macOS / bwrap / Postgres 各自一组作业，混在一个 `go test ./...` 里既跑不动也定位不了。
 - **required check 要挂一个"聚合门"**（`ci-pass` 那种），而不是把十几个作业名逐个写进分支保护——否则改一次 workflow 就全线卡住。
 - **动态矩阵**：按改动文件算出要跑的模块，全量跑只在 main 上发生。
@@ -30,7 +30,7 @@
 gofmt      lint      test(矩阵)      rust      rust-windows
 test-memory-postgres   test-memory-windows
 test-sandbox-bwrap   test-sandbox-macos   test-sandbox-windows
-test-core-windows    test-craft-windows
+test-core-windows    test-platform-windows
                     ↓
                  ci-pass (if: always(), needs: 上面全部)
 ```

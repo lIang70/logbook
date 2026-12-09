@@ -2,7 +2,7 @@
 
 A personal knowledge base in Markdown — short, opinionated notes written for quick recall, not as tutorials. Topics: Go, Rust, OS internals, AI engineering.
 
-**67 files · 4 areas · last touched 2026-11-03.**
+**63 files · 4 areas · last touched 2026-12-09.**
 
 ## What this is
 
@@ -16,12 +16,10 @@ A personal knowledge base in Markdown — short, opinionated notes written for q
 
 ## Index
 
-### Go (22 files)
+### Go (20 files)
 
-Architecture (layering, contract + `impl:` registry, craft ABI, plugin host), engineering (conventions, testing layout, releases, observability, a desktop-agent performance record), build & packaging (dev/release, embed, cross-platform), concurrency (channels, patterns, sync_map, scenarios), language (defer/panic, escape analysis, interface/reflection), runtime (gc, scheduler, allocator, write barrier, netpoll, pprof).
+Engineering (conventions, testing layout, releases, observability, a desktop-agent performance record), build & packaging (dev/release, embed, cross-platform), concurrency (channels, patterns, sync_map, scenarios), language (defer/panic, escape analysis, interface/reflection), runtime (gc, scheduler, allocator, write barrier, netpoll, pprof).
 
-- [layering](go/architecture/layering.md) — four layers, contract + registry + assembly resource
-- [craft_abi](go/architecture/craft_abi.md) — platform/sidecar ABI, grants and leases, plugin host
 - [conventions](go/engineering/conventions.md) — errdefs, optional interfaces, panic boundaries, double-tree
 - [testing](go/engineering/testing.md) — unit/contract/e2e split, platform lanes, fuzz/soak, property gates
 - [observability](go/engineering/observability.md) — reason-coded logs, single-source metrics, RUM, trace to dataset
@@ -43,9 +41,9 @@ Architecture (layering, contract + `impl:` registry, craft ABI, plugin host), en
 - [netpoll](go/runtime/netpoll.md) — netpoll networking
 - [pprof](go/runtime/pprof.md) — reading heap/goroutine/block profiles, paired sampling, misreads
 
-### Rust (13 files)
+### Rust (11 files)
 
-Language basics (ownership, traits, interior mutability, Option/Result), memory layout and allocation, workspace shape (crate vs module boundaries, features, generated wire code), the unsafe boundary (one crate, `forbid` elsewhere), error taxonomy across the Go/Rust two-tree split, bounded containers, the async/blocking boundary, tokio signalling and generation swaps, and the platform-layer test layout.
+Language basics (ownership, traits, interior mutability, Option/Result), memory layout and allocation, error taxonomy across the Go/Rust two-tree split, bounded containers, the async/blocking boundary, tokio signalling and generation swaps, and the platform-layer test layout.
 
 - [ownership](rust/language/ownership.md) — move vs borrow, `&mut` as exclusivity, lifetimes only where needed, `Drop` as rollback
 - [traits](rust/language/traits.md) — generics vs `dyn`, monomorphization, associated types, orphan rule
@@ -53,8 +51,6 @@ Language basics (ownership, traits, interior mutability, Option/Result), memory 
 - [option_result](rust/language/option_result.md) — what `?` desugars to, combinators, where `anyhow` stops
 - [memory](rust/runtime/memory.md) — where values live, `size_of` table, Vec/Arc costs, drop order, `repr`/padding control
 - [allocator](rust/runtime/allocator.md) — `Layout` / `GlobalAlloc` contract, swapping the global allocator, arena pitfalls
-- [workspace](rust/architecture/workspace.md) — two packages, one-way module graph pinned by a test, feature layering, generated code
-- [unsafe_boundary](rust/architecture/unsafe_boundary.md) — `forbid(unsafe_code)` and the single crate allowed to break it
 - [errors](rust/engineering/errors.md) — 14 categories aligned with Go, why a gRPC status code is lossy on the wire
 - [bounds](rust/engineering/bounds.md) — bound + reclaim + observe, prune-by-expiry, the container that has no bound yet
 - [async_blocking](rust/engineering/async_blocking.md) — async trait / sync implementation, `spawn_blocking`, the lint gate

@@ -1,13 +1,13 @@
 # 多模块发布与发布工程
 
 > 一个仓库里放十几个 go module 之后，"发版"就不再是一个命令，而是一套需要门禁的流程。
-> 案例来自 flowcraft（changeset + `tools/releasegate`）与 opencraft（桌面分发）。
+> 案例来自两个仓：一个多模块仓（changeset + `tools/releasegate`），一个桌面 agent（桌面分发）。
 
 ## TL;DR
 
 - **每个 module 独立 tag**：使用方只引需要的层，破坏性变更可控。代价是**升级传染**——一次 core 变动连带升 driver/backends，一个下游业务一年累积几十次"升级框架"提交。
 - **一驱动一 module 是陷阱**：六个 provider 各一个 module 时，跨驱动修正要发六次版，最后只能靠一次破坏性重构合一。
-- **发布门禁要硬编码依赖顺序**（`core` 先于 `craft`），否则"同批发版"会在 `go.sum` 上打结。
+- **发布门禁要硬编码依赖顺序**（`core` 先于 `platform`），否则"同批发版"会在 `go.sum` 上打结。
 - **高频小版本只能靠流水线**：一年 139 次发布提交、`core` 从 v0.1 到 v0.9。
 - **模块边界的成本不在"拆"，在"拆完之后每次横切变更要发几个版"**。拆之前先问：这类变更一年会发生几次？
 
@@ -23,7 +23,7 @@
 
 `tools/releasegate` 做三件事：
 
-1. **依赖顺序**硬编码（`core` → `craft`）。同批发布时被依赖方先进 `go.sum`，preflight 先跑 tidy，否则 tidy 会把"还没发布的版本"当成错误。
+1. **依赖顺序**硬编码（`core` → `platform`）。同批发布时被依赖方先进 `go.sum`，preflight 先跑 tidy，否则 tidy 会把"还没发布的版本"当成错误。
 2. **一致性校验**：changeset ↔ 实际 diff ↔ 模块列表三者对得上；版本号 / changelog 段落 / tag 名字一处都不能漏。
 3. **规划与聚合**：按模块算下一个版本、生成 changelog 段落、打 tag。
 
@@ -32,7 +32,7 @@
 - **changelog 归 CI 生成**，人工只在必要处 revert。人工写 changelog 一定会漂。
 - **安全扫描钉进模块测试矩阵**（govulncheck），不是一个"有空再跑"的独立 workflow。
 
-## 3. 桌面分发（opencraft）
+## 3. 桌面分发
 
 - Homebrew cask + universal dmg；**签名在公证之前**，顺序错就白跑一次。
 - Apple 公证的硬要求：API key 必须是**裸 PEM**（带多余换行的 secret 会失败）；`notarytool` 要流式输出并诊断上下文，否则失败只看到一行 timeout。
@@ -55,7 +55,6 @@
 
 ## 相关链接
 
-- [分层与扩展点](../architecture/layering.md)（被发布的这些层是什么）
 - [Go 工程约定](conventions.md)（`go.work`、依赖纪律）
 - [自建推理服务](../../ai/inference_serving.md)（required check 那段的另一侧实践）
 - [桌面 agent 的性能治理](optimization.md)（同一个项目的性能基线脚本怎么进 CI）

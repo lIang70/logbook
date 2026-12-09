@@ -1,7 +1,7 @@
-# 桌面 agent 的性能治理（opencraft 的十几轮优化）
+# 桌面 agent 的性能治理（十几轮优化的记录）
 
 > 记录一个本地桌面 agent 从"能用"到"能长时间用"的优化过程：每一轮都是先看到一条曲线或一个 heap profile，再动手。
-> 项目开源（opencraft，MIT），数字都是实测；量在 Chromium/Go 侧，绝对值随机器变，形状可迁移。
+> 项目开源（MIT），数字都是实测；量在 Chromium/Go 侧，绝对值随机器变，形状可迁移。
 
 ## TL;DR
 
@@ -157,5 +157,4 @@ skills 搜索索引原来是 `map[term]map[doc]tf`（每个词一个 Go map）�
 - [测试布局](testing.md)（怎么把上面的性质钉成测试）
 - [可观测性](observability.md)（装配归因与指标）
 - [多模块发布与发布工程](release.md)（基线脚本与 required check 的关系）
-- [分层与扩展点](../architecture/layering.md)（board / checkpoint / assembly 这些概念来自哪一层）
 - [上下文工程](../../ai/context_engineering.md)（上下文预算与计量单一归属）

@@ -1,7 +1,7 @@
 # 构建与打包（dev / release / 跨平台 / 资产）
 
 > 一个 Go 项目从"能 go build"到"能发版"，中间是 build tag、ldflags、embed、平台差异和一套打包脚本。
-> 案例来自 flowcraft（多模块 + Rust 共存）与 opencraft（Wails v3 桌面应用，macOS / Windows / Linux 三平台）。
+> 案例来自两个仓：一个多模块仓（Go + Rust 共存），一个 Wails v3 桌面应用（macOS / Windows / Linux 三平台）。
 
 ## TL;DR
 

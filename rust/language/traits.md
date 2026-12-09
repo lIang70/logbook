@@ -1,7 +1,7 @@
 # trait / 泛型 / 动态分发
 
 > Rust 的抽象只有两条路：**单态化（泛型）** 和 **动态分发（`dyn`）**。选错不会编译失败，只会让二进制膨胀或让热路径变慢。
-> 用法统计取自 flowcraft 的 `rust/`（六万行量级）。
+> 用法统计取自一套真实 Rust 代码库（六万行量级）。
 
 ## TL;DR
 
@@ -79,5 +79,4 @@ trait Aggregate<T> { fn add(&mut self, v: T); }   // 可以有多份实现
 
 - [所有权 / 借用 / 生命周期](ownership.md)（`&mut` 的排他性在 trait 方法上的表现）
 - [内部可变性：Cell / RefCell / OnceLock / Mutex 家族](interior_mutability.md)（`Arc` + `Mutex` 的组合为什么是主流）
-- [Rust workspace 的形状](../architecture/workspace.md)（crate/feature 划分与"边界用 dyn"的关系）
 - [async / blocking 边界](../engineering/async_blocking.md)（`#[async_trait]` 与阻塞调用为什么会打架）

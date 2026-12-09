@@ -1,7 +1,7 @@
 # Go 工程约定（分层项目里的细节清单）
 
-> 前面两篇讲结构（[分层与扩展点](../architecture/layering.md)、[Craft ABI 与插件宿主](../architecture/craft_abi.md)），这篇只记"写代码时反复用到的那些决定"。
-> 都是踩过之后固化的，不是风格偏好。
+> 这篇只记"写代码时反复用到的那些决定"，不是风格偏好。
+> 都是踩过之后固化的。
 
 ## TL;DR
 
@@ -9,7 +9,7 @@
 - **panic 恢复放在每个扇出边界**，只在顶层 recover 会丢掉一半上下文。
 - **注册冲突显式处理**：`Register` 返回 `Conflict` 错误，`MustRegister` 才 panic；装配期把前者当启动失败。
 - **并发正确性用测试钉住**（race 报告 → 修复 → 测试），不靠 review 眼神。
-- **`go.work` 看仓库形态**：多模块仓（flowcraft）把它当工作区入口提交；单模块仓只在本地临时用、不进版本库。
+- **`go.work` 看仓库形态**：多模块仓（十几个 module）把它当工作区入口提交；单模块仓只在本地临时用、不进版本库。
 - **同一份配置有两套实现（Go + Rust）时，只改一边比留着缺陷更危险**——bug 会变成"换个平台不复现"。
 
 ## 1. 错误
@@ -50,7 +50,7 @@ return defaultAssemble(ctx, req)
 
 ## 5. 仓库与依赖
 
-- **`go.work` 分成两个结论**：多模块仓（flowcraft 那种十几个 module）把它当工作区入口**提交**，CI 才能整仓构建；单模块仓（opencraft）只需 `go.mod` + `go.sum`，`go.work` / `go.work.sum` 都不进版本库（没有 `go.work` 就不会生成 `.sum`），本地联调用 `replace` 临时加、提交前删。
+- **`go.work` 分成两个结论**：多模块仓（十几个 module）把它当工作区入口**提交**，CI 才能整仓构建；单模块仓（桌面 agent）只需 `go.mod` + `go.sum`，`go.work` / `go.work.sum` 都不进版本库（没有 `go.work` 就不会生成 `.sum`），本地联调用 `replace` 临时加、提交前删。
 - **"看起来很通用"的包要敢删**：泛型 actor、无人使用的 helper 层，占着 API 表面就是负债。
 - 多模块的发布顺序见 [多模块发布与发布工程](release.md)。
 
@@ -73,7 +73,6 @@ return defaultAssemble(ctx, req)
 
 ## 相关链接
 
-- [分层与扩展点](../architecture/layering.md)（结构从哪来）
 - [多模块发布与发布工程](release.md)（多模块发布）
 - [测试布局](testing.md)（上面那些约定怎么被测试守住）
 - [可观测性](observability.md)（错误与原因枚举怎么进日志）

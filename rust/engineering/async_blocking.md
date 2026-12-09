@@ -1,7 +1,7 @@
 # async / blocking 边界（trait 异步、实现同步）
 
 > tokio 上最容易出的事故不是死锁，是"在 async 上下文里做了阻塞 I/O"——单次看起来只慢几毫秒，压到并发上就是整池 worker 被占死。
-> 案例来自 flowcraft 的 `rust/`：一部分已经按这个规则写了，规则本身还在设计稿里（下面会标清楚哪些是已落地、哪些是计划）。
+> 案例来自一套真实的 Rust 代码库：一部分已经按这个规则写了，规则本身还在设计稿里（下面会标清楚哪些是已落地、哪些是计划）。
 
 ## TL;DR
 
@@ -32,7 +32,7 @@ let status = tokio::task::spawn_blocking(move || child.wait()).await?;
 1. `async_trait` 的 `async fn` 里不得出现：
      std::fs::*  /  std::net::ToSocketAddrs  /  std::thread::sleep
 2. 跨边界统一走 blocking::run(closure)：
-     spawn_blocking + 统一错误映射 + tracing 字段（flowcraft.blocking）
+     spawn_blocking + 统一错误映射 + tracing 字段（app.blocking）
 3. CPU 密集同理：spawn_blocking，不要在 worker 线程上算
 4. 允许同步 I/O 的三处：BuildCtx 的同步构造、#[cfg(test)]、已在阻塞闭包内
 5. 门禁：clippy.toml 的 disallowed-methods 禁掉上面这些符号
@@ -90,6 +90,5 @@ disallowed-methods = [
 ## 相关链接
 
 - [有界容器](bounds.md)（超时与上限是同一类"有界"）
-- [Rust workspace 的形状](../architecture/workspace.md)（这些 capability 的模块位置与 feature 边界）
 - [桌面 agent 的性能治理](../../go/engineering/optimization.md)（Go 侧对应的"async/阻塞"与分配治理）
 - [Concurrency](../../os/concurrency.md)（线程池、阻塞与调度的一般原理）

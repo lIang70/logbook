@@ -85,5 +85,4 @@ type eface struct {
 - [Escape Analysis](escape_analysis.md)：接口装箱为什么会把值顶到堆上
 - [Defer, Panic, Recover](defer_panic_recover.md)：反射写错时的 panic 长什么样
 - [Go 工程约定](../engineering/conventions.md)：可选接口与 panic 边界
-- [分层与扩展点](../architecture/layering.md)：用接口做扩展点的代价（契约 + registry）
 - [pprof 与性能读法](../runtime/pprof.md)：确认反射 / 装箱是否真是热点

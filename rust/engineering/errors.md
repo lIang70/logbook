@@ -1,14 +1,14 @@
 # 错误分类（跨语言、跨进程）
 
 > 一套系统同时有 Go 和 Rust 两棵树时，错误分类不是风格问题：**分类错了，重试策略就错了**。
-> 案例来自 flowcraft：Rust 侧 `flowcraft::error`，Go 侧 `core/errdefs`。
+> 案例来自一套 Go + Rust 双树仓库：Rust 侧 `crate::error`，Go 侧 `core/errdefs`。
 
 ## TL;DR
 
 - **分类要对齐，不要求同**：Rust 侧 14 类里有 13 类镜像 Go 的 `errdefs`，只多一个 `Closed`（Go 侧用裸 `FailedPrecondition` 表达）。
 - **`Display` 只渲染 message**，不渲染"kind: message"——这样两棵树对同一个错误的 diff 才能逐字比对。
 - **gRPC status code 是有损的**：`BudgetExceeded` 与 `RateLimit` 都映射到 `ResourceExhausted`，`PolicyDenied` 与 `Forbidden` 都映射到 `PermissionDenied`。只读 code 的 peer 会把**永久的预算失败当成可重试限流**、把**策略拒绝当成权限问题**。
-- 所以跨进程要传两样：**分类 + 可选的结构化 detail**，分类放在自己的 wire 类型里（`flowcraft.error.v1`），status code 退化成给通用中间件的粗提示。
+- 所以跨进程要传两样：**分类 + 可选的结构化 detail**，分类放在自己的 wire 类型里（`app.error.v1`），status code 退化成给通用中间件的粗提示。
 - **枚举要 `#[non_exhaustive]`**。它**强制下游写 `_ =>`**，于是新增变体不会破坏下游编译——代价是漏处理也不报错，所以新增类别必须在 release notes 里点名。
 
 ## 1. 分类
@@ -29,7 +29,7 @@ pub enum ErrorKind {
 
 ```text
 同进程：  Error { kind, message, detail: Vec<Detail> }
-跨进程：  flowcraft.error.v1 { kind, message, detail }
+跨进程：  app.error.v1 { kind, message, detail }
           gRPC status code = 粗提示（给中间件 / 通用重试器）
 ```
 
@@ -67,7 +67,5 @@ pub enum ErrorKind {
 
 ## 相关链接
 
-- [Rust workspace 的形状](../architecture/workspace.md)（模块图里 `error` 在最底层，谁都依赖它）
-- [unsafe 的边界：一个 crate 专门收着](../architecture/unsafe_boundary.md)（系统调用错误怎么进分类）
 - [有界容器](bounds.md)（拒绝类错误与资源上限的关系）
 - [Go 工程约定](../../go/engineering/conventions.md)（Go 侧的 `errdefs`、双树同修）

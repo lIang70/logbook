@@ -9,7 +9,7 @@
 - **最小不变量是"三者一致"**：**state 快照 + 已发副作用日志 + trace**，三者必须写到同一时刻，否则 resume 时要么重做已做的事，要么丢失正在做的事。
 - **副作用幂等三件套**：**idempotency_key**（每次副作用带唯一键） + **副作用日志**（先写日志再发请求，outbox 模式） + **重做策略**（resume 时按日志去重）。少任何一件，resume 就会变成"双扣款"。
 - **落盘频率是工程取舍，不是越高越好**：每步都落 → 慢、噪声大、可能写出不完整状态；只在关键决策点落 → 故障时丢失中间步骤。配合 outbox + 幂等键，**频率可降到"决策点级别"**而不丢一致性。
-- **存储选型按量级**（不是按"哪个最酷"）：单进程 demo → SQLite；低延迟热路径 → Redis；关系查询 / 跨服务 → Postgres；超大 artifact / 长期归档 → 对象存储。flowcraft 同时提供 Postgres + SQLite 两种 store 是典型做法。
+- **存储选型按量级**（不是按"哪个最酷"）：单进程 demo → SQLite；低延迟热路径 → Redis；关系查询 / 跨服务 → Postgres；超大 artifact / 长期归档 → 对象存储。同时提供 Postgres + SQLite 两种 store 是典型做法。
 - **状态机序列化 ≠ 状态序列化**：把"task 跑到第几步"用 FSM 显式表示，比"agent 内部对象图 JSON 化"好——可重放、可分支、可合并、可人工审计。
 
 ## 1) Session 内 vs 跨 Session 状态
@@ -40,7 +40,7 @@ State 的边界**就是进程边界 + 显式终止信号**。判断一个东西"
 
 - **单进程 demo / 本地 agent** → **SQLite**：零运维、文件即库、fsync 即一致。
 - **低延迟热路径 / 大量小 checkpoint** → **Redis**：sub-ms 写、可设 TTL；缺点是容量小、贵、不便复杂查询。
-- **跨服务 / 关系查询 / 长期任务** → **Postgres**：事务、回放、跨表 JOIN、replication；主流生产选择（LangGraph、flowcraft `backends/checkpoint`、AG-UI 后端）。
+- **跨服务 / 关系查询 / 长期任务** → **Postgres**：事务、回放、跨表 JOIN、replication；主流生产选择（LangGraph、AG-UI 后端等）。
 - **超大 artifact（截图、生成的 PDF）** → **对象存储（S3 / GCS）**：便宜、版本化；metadata 仍写 Postgres / SQLite。
 - **混合**：PG / SQLite 做 state + S3 做 blob——小状态在 DB、大对象在对象存储、引用以 URL 形式挂在 state 里。
 
