@@ -3,6 +3,10 @@ name: site
 on:
   push:
     branches: [main]
+  # PRs run check + build only; deploy is gated below, because Pages is a
+  # single environment and a PR has no business publishing it.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +15,9 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # Per-ref, otherwise a PR run would cancel an in-flight main deploy (or be
+  # cancelled by one). The group still serialises main pushes with each other.
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -60,14 +66,20 @@ jobs:
         # --strict fails the deploy on broken links / bad anchors
         run: python web/build.py --strict
 
+      # Publishing is skipped on PRs (see the `deploy` guard below); the strict
+      # build itself still runs, so a broken link fails the PR.
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
 
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: web/.build/site
 
   deploy:
     needs: build
+    # `workflow_dispatch` and `push` deploy; `pull_request` stops at build.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
